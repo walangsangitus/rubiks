@@ -1,0 +1,30 @@
+This combined solver is distributed under the GNU General Public License version 3 or (at your option) any later version. The complete license is included as LICENSE.
+
+min2phase.js
+  Copyright (C) 2023 Shuang Chen
+  Source: https://github.com/cs0x7f/min2phase.js
+  Revision: 0ba83a6177d816f72af1a45c9015349da597456a
+  License: GPL-3.0-or-later (also offered under MIT in the upstream README; this distribution uses GPLv3+).
+
+Complete phase-one symmetry-coordinate construction
+  Derived from the full_phase1 branch of min2phase, Copyright (C) 2019 Shuang Chen.
+  Source: https://github.com/cs0x7f/min2phase/tree/full_phase1
+  Revision: ee2fac288363e0cd1bede3dee96615b07fee2f9e
+  Relevant source: src/CubieCubeKoc.java, src/CoordCubeKoc.java, src/SearchKoc.java.
+  License: GPL-3.0-or-later.
+
+Modifications in this distribution:
+  - Complete phase-one flip/slice/twist distances, generated at runtime with 16-way symmetry reduction.
+  - A small source-provided WebAssembly BFS kernel for table generation (pdb-builder-source.txt).
+  - Raw-coordinate JavaScript pruning lookups using that table.
+  - Fixed expanded-call limits and an input-state-dependent two-stage search schedule.
+  - Offline CommonJS main.ts entry point and a replay check before output.
+
+The entry contains no practice solutions or per-instance lookup data. Precomputed WebAssembly bytes are compiled solely from the included BFS kernel source; they are generic code, not a pattern database or a cache of instances.
+
+Rebuild the embedded BFS kernel with AssemblyScript 0.28.21:
+  asc pdb-builder-source.ts -o build.wasm --optimize --noAssert --runtime stub --importMemory --initialMemory 1500 --maximumMemory 1500
+Copy pdb-builder-source.txt to pdb-builder-source.ts for that build. The SHA-256 of the embedded 662-byte build.wasm is:
+  f945e90701d719a095f1b6bb5e77297c94068a696b20b36cd8a094b116c1e64e
+
+No compiler, package manager, Java runtime, third-party dependency, or external code is required by the submitted entry at runtime.
