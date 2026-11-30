@@ -1,0 +1,42 @@
+// BFS for complete phase-one pruning table; 16-way symmetry reduction.
+// Coordinate scheme follows min2phase, Shuang Chen (GPLv3+).
+const SF:usize=1048576;
+const TM:usize=5687536;
+const TC:usize=5766268;
+const SELF:usize=5836252;
+const PD:usize=6000000;
+const N:i32=140908410;
+@inline function getd(i:i32):i32 {return (<i32>load<u8>(PD+(i>>1))>>((i&1)<<2))&15;}
+@inline function setd(i:i32,d:i32):void {
+ let p=PD+(i>>1),shift=(i&1)<<2;
+ store<u8>(p,<u8>((<i32>load<u8>(p)&~(15<<shift))|(d<<shift)));
+}
+@inline function next(r:i32,t:i32,m:i32):i32 {
+ let n=load<i32>(SF+((r*18+m)<<2));
+ let nt=<i32>load<u16>(TM+((t*18+m)<<1));
+ nt=<i32>load<u16>(TC+((nt*16+(n&15))<<1));
+ return (n>>4)*2187+nt;
+}
+export function reset():void {memory.fill(PD,255,(N+1)>>1);setd(0,0);}
+export function level(depth:i32,inverse:i32):i32 {
+ let done:i32=0;
+ for(let i:i32=0;i<N;i++){
+  if((i&7)==0&&load<u32>(PD+(i>>1))==0xffffffff&&inverse==0){i+=7;continue;}
+  let d=getd(i);
+  if(d!=(inverse!=0?15:depth))continue;
+  let r=i/2187,t=i%2187;
+  for(let m:i32=0;m<18;m++){
+   let idx=next(r,t,m);
+   if(getd(idx)!=(inverse!=0?depth:15))continue;
+   if(inverse!=0){setd(i,depth+1);done++;break;}
+   setd(idx,depth+1);done++;
+   let sym=idx/2187,raw=idx%2187,mask=<i32>load<u16>(SELF+(sym<<1));
+   for(let s:i32=1;s<16;s++){
+    if((mask&(1<<s))==0)continue;
+    let other=sym*2187+<i32>load<u16>(TC+((raw*16+s)<<1));
+    if(getd(other)==15){setd(other,depth+1);done++;}
+   }
+  }
+ }
+ return done;
+}
